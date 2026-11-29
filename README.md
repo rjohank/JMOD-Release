@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/jmod-banner.png" alt="jmod: multi-frame generation up to 6x" width="100%"></p>
+
 # JMOD: Multi Frame Generation for RTX 40 Series
 
 JMOD brings DLSS Multi Frame Generation and Intel's XeSS Multi Frame Generation to GeForce RTX 40 series cards. It also adds DLSS Neural Rendering, and it can add DLSS to games that ship without it. It works in DirectX 11, DirectX 12 and Vulkan games.
