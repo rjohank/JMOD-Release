@@ -22,7 +22,8 @@ Overlay, **Frame Generation** page. Choose XeMFG or XeMFG XMX as the method, and
 | HUD | One choice: **Off**, **Composition** (keeps the HUD crisp in generated frames; needs HUD data from the game or from the UI Layer) or **Interpolate** (moving HUD elements also move in the generated frames). |
 | HUD interpolation preset (under Interpolate) | **Light** (lowest GPU cost), **Quality** (smoothest, most GPU time), **Performance** (close to Quality for less GPU time). |
 | Efficient (Quality and Performance presets) | Much less GPU time. Very fast HUD movement, or a HUD that covers much of the screen (maps, menus), can step instead of moving smoothly. |
-| Generate all frames of a pair together (Advanced) | Lowers the GPU cost, roughly by half at 4x. Turn it off only if you see problems. |
+| Generated frames (Advanced) | **Auto** (default): one at a time with the multi-frame model, all together with the 2x model. **All together**: the least GPU time with the 2x model, roughly half at 4x. **One at a time**: lower latency with the multi-frame model, because the first generated frame is ready sooner (about 5 ms lower PC latency at 4x, same frame rate). |
+| Write the first generated frame straight to the output (Advanced) | Saves one full-size copy per real frame when frames are made one at a time, for a little lower latency. Not used with HUD interpolation. Turn it off if generated frames look wrong. |
 | Use tensor cores (Advanced) | Speeds up XeSS Frame Generation on NVIDIA GPUs. |
 | HUD debug view, Save diagnostics, Log options (Advanced) | For bug reports. See below. |
 
@@ -39,8 +40,9 @@ All settings are in the `[xefg]` section of `jmod\jmod.ini`. Most are also in th
 | `XeFGMaxGeneratedFrames` | `5` | `1` to `5` | The most frames generated per real frame (the multiplier is this plus 1, so `5` = 6x). The multiplier you use is chosen on the Frame Generation page. | Next XeFG start |
 | `XeFGUiComposition` | `1` | `0`, `1` | UI Compose: keeps the HUD crisp in generated frames. Starts once two real frames with HUD data were captured. | Live |
 | `XeFGHudInterpolation` | `0` | `0`, `1`, `2` to `8` | `1` = interpolate the HUD (replaces `XeFGUiComposition`). `2` to `8` = HUD debug views 1 to 7. | Live, from the next frame |
-| `XeFGHudPreset` | `0` | `0`, `1`, `2` | `0` = Light, `1` = Quality, `2` = Performance. | Live |
-| `XeFGBatchExecute` | `1` | `0`, `1` | `1` = the generated frames of a real-frame pair are made together, which lowers the GPU cost. `0` = one at a time (a fallback). | Live, from the next pair |
+| `XeFGHudPreset` | `0` | `0`, `1`, `2` | `0` = Light, `1` = Quality, `2` = Performance. Quality and Performance start right away, at any image size. When they cannot run, Light is used and `jmod.log` says why. | Live |
+| `XeFGExecuteMode` | `0` | `0`, `1`, `2` | How the generated frames of a real frame are made. `0` = auto: one at a time for the multi-frame model, all together for the 2x model. `1` = all together (least GPU time with the 2x model). `2` = one at a time (lower latency with the multi-frame model). In the overlay: **Generated frames**. | Live, from the next frame |
+| `XeFGDirectOutput` | `1` | `0`, `1` | `1` = when frames are made one at a time, the first generated frame of each real frame is written straight to the output, which saves one full-size copy per real frame. Not used with HUD interpolation. `0` = always copy. | Live, from the next frame |
 | `XeFGTensorCores` | `1` | `0`, `1` | `1` = use the tensor cores of the GPU to speed up XeFG. `0` = off. | Next XeFG start |
 | `XeFGReuseGenerator` | `1` | `0`, `1` | `1` = when the game releases frame generation and creates it again right away (a menu, a window resize), XeFG is kept and reused instead of started again. This skips the ramp back to the full multiplier. A changed resolution, frame count or method still starts it again. `0` = always start again. | Live |
 | `XeFGLibraryPath` | empty | a path | Use this `libxess_fg.dll` instead of the one in `jmod\xefg`. Empty = the `jmod\xefg` folder. | Next library load |
@@ -67,3 +69,16 @@ The multiplier hotkeys are part of the Frame Generation page, not this module.
 - Changes to `XeFGReplaceDlssg` apply when the game creates frame generation, so set it before launching, or toggle frame generation in the game's options.
 - HUD interpolation needs HUD data from the game or from the UI Layer. The Status section shows "Waiting for HUD data" until it has some.
 - With `XeFGReuseGenerator` on, XeFG stays in memory until you switch to DLSS Frame Generation or close the game, even if you turn frame generation off in the game's own options.
+- A live switch to XeFG waits until XeFG is ready, at most a couple of seconds. The Frame Generation page shows "cannot take over yet" meanwhile.
+- Upgrading from 1.6.0.0 or older: `XeFGBatchExecute` is replaced by `XeFGExecuteMode` and is no longer read. `XeFGBatchExecute=0` is now `XeFGExecuteMode=2`.
+
+## Log lines
+
+In `jmod\jmod.log`:
+
+| Line | Meaning |
+|---|---|
+| `[HI:q] ...; Light is used for the rest of the session` | The Quality or Performance HUD preset could not run; the reason is in front. HUD interpolation goes on with Light. **Retry the HUD preset** on the page tries again. |
+| `[HI:q] pack: ...` | Details on the start of the Quality and Performance presets, for bug reports. |
+
+The Status section of the page shows the same problems in words, and the library version and method in use.

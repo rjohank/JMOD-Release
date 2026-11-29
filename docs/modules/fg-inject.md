@@ -6,6 +6,8 @@ This module adds DLSS Frame Generation to a DirectX 12 game that uses DLSS Super
 
 DirectX 11 games that ship no DLSS at all are covered by the [sr-inject](sr-inject.md) module, which feeds this one.
 
+It also makes frame generation work with HDR output that frame generation does not take on its own: a 16-bit float HDR image is shown as HDR10 (see HDR output below).
+
 NVIDIA's files are not included. You supply them (see Needs).
 
 ## Where to find it
@@ -25,7 +27,16 @@ All settings are in the `[fg-inject]` section of `jmod\jmod.ini`. Most are also 
 |---|---|---|---|---|
 | `InjectFrameGen` | `0` | `0`, `1` | `1` = add frame generation to a game that ships none. In the overlay: **Host Streamline for a game without it**. DLSS must be the game's upscaler. | Restart the game |
 | `InjectGameStreamline` | `2` | `0` to `2` | What to do in a game that already runs Streamline. `0` = leave it alone. `1` = join: the game keeps its own Streamline and frame generation is added to it. `2` = replace: the Streamline and NGX files in `jmod\streamline` are used instead of the game's own. Anything the folder lacks still comes from the game, and a game that has its own frame generation keeps driving it. Works also for a game that loads NGX directly. | Restart the game |
+| `InjectGameDlssg` | `0` | `0`, `1` | `1` = in a game that runs DLSS Frame Generation itself but turns it off in some mode (for example with HDR output), frame generation is kept on while the game still sends its frame data. It uses the depth, motion vectors and camera the game provides. Use it only when the game greys out or switches off its own frame generation in that mode. | Restart the game |
+| `InjectVkHdr10` | `0` | `0`, `1` | Vulkan only. `1` = a game that asks for a 16-bit float HDR swap chain runs it as HDR10: frame generation generates nothing on a float swap chain, so the swap chain it sees is 10-bit and every frame is converted into it. Needs `InjectGameStreamline=2`. | Restart the game |
 | `InjectStreamlineLog` | `1` | `0` to `2` | Streamline's own logging. `0` = the game's logging untouched. `1` = warnings and errors in `jmod.log`. `2` = every message in `jmod.log` (large; for diagnosing frame generation input problems). | Restart the game |
+
+### HDR output
+
+Frame generation takes HDR10 output but not 16-bit float (scRGB) HDR output.
+
+- **DirectX 12:** a game whose HDR output is 16-bit float is shown as HDR10 automatically, while frame generation is added by this module. There is no setting. The colours stay the same; the overlay's brightness in HDR is `[core] OverlayHdrNits`.
+- **Vulkan:** set `InjectVkHdr10=1` (above). If the game also turns its own frame generation off in its HDR mode, set `InjectGameDlssg=1` too.
 
 ### Camera
 
@@ -72,3 +83,20 @@ None.
 - The hosting switch and `InjectGameStreamline` apply only when the game starts.
 - Frame generation added this way depends on the game giving DLSS good depth and motion vectors. If the generated frames look wrong, check the camera and the depth and motion vector settings above.
 - If `InjectGameStreamline=2` cannot take over a game's Streamline files (for example because of a version mismatch), the game keeps its own, and `jmod.log` says what was kept and why.
+- `InjectGameDlssg` and `InjectVkHdr10` apply only when the game starts. `InjectGameDlssg` needs a game that keeps sending its frame data in the mode where it turns frame generation off.
+- The HDR10 conversion costs a little GPU time per frame.
+
+## Log lines
+
+In `jmod\jmod.log`:
+
+| Line | Meaning |
+|---|---|
+| `frame generation injection path: hosted / joined / replaced / none` | How frame generation was added: hosted for a game without Streamline, joined or replaced for a game with its own, none when nothing was added. |
+| `frame generation injection path: none. The game runs Streamline and loads DLSS-G itself, so it already has frame generation.` | The game has its own frame generation; nothing was added. Set `InjectGameDlssg=1` only if it turns it off in a mode you use. |
+| `frame generation injection: the game's 16-bit float HDR output is shown as 10-bit HDR10 (...)` | DirectX 12 HDR output is converted, so frame generation runs in HDR. |
+| `frame generation injection: HDR output stays 16-bit float: ...` | The conversion could not be set up; frame generation does not run in HDR in this game. |
+| `frame generation injection: a float scRGB Vulkan swapchain will run as HDR10 behind the game (InjectVkHdr10=1).` | The Vulkan HDR10 option is ready. |
+| `frame generation injection: the HDR10 output for a float swapchain is off: ...` / `could not be built` / `was refused` | The Vulkan HDR10 option could not be used; the reason follows. |
+| `frame generation injection camera: ...` | The camera values frame generation was given. |
+| `frame generation injection off: ...` | Injection stopped; the reason follows. |

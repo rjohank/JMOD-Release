@@ -76,6 +76,13 @@ These settings are in the `[core]` section of `jmod\jmod.ini`. The overlay's Con
 | `Notifications` | `1` | `0`, `1` | A short click-through notice when a hotkey changes a setting, and for the first-launch hint. Hidden while the panel is open. `0` = none. |
 | `NotificationPosition` | `0` | `0` to `5` | `0` = bottom left, `1` = top left, `2` = top right, `3` = bottom right, `4` = top center, `5` = bottom center. |
 | `NotificationDuration` | `3` | `1` to `15` | Seconds each notice stays. |
+| `OverlayHdrNits` | `200` | `80` to `500` | Brightness of the panel's white, in nits, when the game outputs HDR10 (Windows HDR on and the game's HDR on). Ignored in SDR. Set it in `jmod.ini`; it applies live. |
+
+## Other graphics mods
+
+JMOD runs alongside other graphics mods such as OptiScaler, ReShade and Special K. The overlay's **System > Compatibility** page lists the ones it found in the game, with their version and what each one means for JMOD. For example, a mod that runs the game's upscaler itself can take over the upscale ratio and quality settings: set those in that mod then. If both mods cap the frame rate, keep only one cap.
+
+`jmod\jmod.log` has one line for each mod found: `compatibility: <name> <version> is loaded (<file>).`
 
 ## Safe mode, and turning modules off
 

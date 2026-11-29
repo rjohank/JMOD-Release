@@ -24,8 +24,8 @@ JMOD is made of modules: one `.jmod` file each, in `jmod\modules`. Keep the whol
 
 | Module | What it does |
 |---|---|
-| [fg-inject](modules/fg-inject.md) | Adds frame generation to a DirectX 12 game that has none. |
-| [sr-inject](modules/sr-inject.md) | Runs DLSS (DLAA) in a DirectX 11 game that has none. |
+| [fg-inject](modules/fg-inject.md) | Adds frame generation to a DirectX 12 game that has none, and makes it work with float HDR output. |
+| [sr-inject](modules/sr-inject.md) | Runs DLSS (DLAA or upscaling) in a DirectX 11 game that has none. |
 
 ## Graphics API support
 
@@ -40,7 +40,7 @@ JMOD is made of modules: one `.jmod` file each, in `jmod\modules`. Keep the whol
 |---|---|
 | [osd](modules/osd.md) | On-screen display of performance and hardware readings. |
 | [perf](modules/perf.md) | Performance graphs in the overlay. |
-| [window](modules/window.md) | Borderless window, snap, size and offset. |
+| [window](modules/window.md) | Borderless window, snap, size and offset, render size for upscaling, black backdrop. |
 | [diagnostics](modules/diagnostics.md) | The Debug page: troubleshooting tools. |
 | [ngx](modules/ngx.md) | Tracks the game's DLSS features for the other modules. No settings. |
 

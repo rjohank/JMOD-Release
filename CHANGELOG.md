@@ -1,5 +1,45 @@
 # Changelog
 
+## 1.8.2.0
+
+### Added
+- **DLSS upscaling for DirectX 11 games without DLSS:** Injection now also upscales, from Quality to Ultra Performance, not only DLAA. Set the game below your screen's resolution: the game's resolution list also offers the render sizes of each DLSS mode. Pick one in exclusive fullscreen, or in a window that fills the screen (`[window] Borderless=1`, `WindowFill=1`). On by default with Injection (`[sr-inject] SrInjectUpscale=1`; `0` keeps DLAA only). Needs `[dx11-bridge] D3D11Bridge=1`.
+- **HUD-less frame for DirectX 11 games without DLSS:** DLSS runs before the game draws its HUD, and the HUD is drawn over the upscaled picture at full size. Frame generation and the UI Layer get a HUD-less image, so the HUD stays sharp in generated frames.
+- **Camera jitter for injected DLSS** (`SrInjectJitter`, off by default, applies live): the game's 3D picture is shifted by a fraction of a pixel each frame, so DLSS gathers more detail and edges shimmer less. Set the game's own anti-aliasing to off or its lowest setting. `2` is for a game whose picture shakes with `1`.
+- **Game camera for injected DLSS** (`SrInjectCameraModel=3`): the game's own camera is found and used for exact motion of the still world, with the true field of view. It works like model 2 until it has found the camera.
+- **Scene cuts and still pictures** (`SrInjectCutCheck=1`, on by default): injected DLSS resets its history across a scene cut and treats menus and other still pictures as still.
+- **Render size for windowed games** (`[window] WindowRenderWidth` / `WindowRenderHeight`, or `WindowRenderAuto=1` to take the resolution chosen in the game): the game renders smaller and is upscaled to the window. `WindowBackdrop=1` paints the rest of the monitor black when the window does not cover it.
+- **HDR output:**
+  - Overlay brightness for HDR10 output (`[core] OverlayHdrNits`, 80 to 500, default 200, applies live; ignored in SDR).
+  - Frame generation with a 16-bit float HDR swapchain in DirectX 12, shown as HDR10.
+  - The UI Layer builds its HUD-less image with HDR output, in DirectX 12 and Vulkan, and follows switches between HDR and SDR. The detected-UI and HUD-less debug views also work in HDR.
+  - Vulkan: `[fg-inject] InjectVkHdr10=1` runs a game's float HDR swapchain as HDR10, so frame generation works in its HDR mode (needs `InjectGameStreamline=2`). `InjectGameDlssg=1` keeps frame generation on in a game that turns its own frame generation off in a mode such as HDR. Both need a restart.
+- **Compatibility with other upscaler mods** such as OptiScaler: a **System > Compatibility** page shows what was detected, and the arch unlock also works when such a mod starts NGX early (`[unlock] EarlyInit`, default 2 = only when such a mod is loaded; restart to apply).
+- **Lower XeFG latency:**
+  - `[xefg] XeFGExecuteMode` (default 0 = auto) makes the frames of the multi-frame model one at a time, so the first generated frame is ready sooner (about 5 ms lower PC latency at 4x, same fps). `1` = all in one, `2` = one at a time. Applies live.
+  - `XeFGDirectOutput=1` (default) writes the first generated frame straight to the output, which saves a full-size copy per real frame. Not used with HUD interpolation.
+
+### Changed
+- **XeFG HUD interpolation presets** (Quality and Performance): improved VRAM use and quality.
+- **A live switch to XeFG** waits until XeFG is ready, so it works on the first try instead of needing Retry. Frame Generation says "cannot take over yet" while it waits.
+
+### Fixed
+- **Sharpening and Neural Rendering** could use a wrong output size (the render size) in some games. The output size now comes from the output image.
+- **Sharpening with HDR output:** bright fine detail (for example bright foliage) was sharpened much harder than the rest, which showed as brightness flicker, most of all with frame generation. Sharpening now acts the same at any brightness, and the debug maps show HDR correctly.
+- **The output size after DLSS was created again** without a quality mode kept the first sizes.
+- **Overlay crash** in Vulkan games after a resolution or HDR change.
+- **UI Layer** lost track of the frame generation swapchain after a window resize.
+- **XeFG with other upscaler mods:** a black menu with XeFG on.
+- **DirectX 11 games through the bridge:** the Performance page could freeze the game, and a resize while XeFG was generating could hang it.
+
+### Known limits
+- **DLSS upscaling for DirectX 11** needs a game without its own DLSS, `D3D11Bridge=1` and `nvngx_dlss.dll` in `jmod\streamline`. Upscaling sizes apply at the game's next resolution change.
+- **Camera jitter** can make the picture shake in some games; try `SrInjectJitter=2`, or turn it off.
+
+### Upgrade notes
+- No required settings changes. New settings take their defaults; DLSS upscaling for DirectX 11 is on only when Injection is on.
+- Replace `winmm.dll` (or the name you use) and the whole `jmod\modules` folder together.
+
 ## 1.6.0.0
 
 ### Added
