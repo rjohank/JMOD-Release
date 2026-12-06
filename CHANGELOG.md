@@ -1,5 +1,43 @@
 # Changelog
 
+## 1.9.2.1
+
+### Added
+- **Frame generation injection for Vulkan games:** Games on Vulkan that ship DLSS Super Resolution without frame generation can now use injected frame generation (`[fg-inject] InjectFrameGen=1`), including Reflex frame-rate capping. Needs `jmod\streamline` with NVIDIA's Streamline DLLs and a restart.
+- **Learned settings per game:** The UI Layer and XeFG check a game the first time it runs in SDR and the first time it runs in HDR (the game's own HUD-less image, the game's own UI layer, the UI Layer's HUD-less image, and for DirectX 11 games through the bridge, the inputs used to separate the HUD). What they settle on is saved in `jmod.ini` (`Learned...` keys with `LearnedFor`, the game's build) so later launches skip the checks: the UI layer is ready sooner and the checks add no ongoing cost. Switching between SDR and HDR in the game learns the other output in the same session, and a game update is noticed and checked again.
+- **Restart detection / Learn again:** The UI Layer page shows what was learned per output with a **Restart detection** button (works across DirectX 12, DirectX 11 and Vulkan), and the XeFG page (Advanced, "Game's HUD data") shows its learned status with a **Learn again** button.
+- **Manual settings for the checks** (for pinning known working values per game): `[ui-layer] UiLayerGameLayer`, `[xefg] XeFGHudlessCheck` and `[xefg] XeFGHudUiLayer`. Any manual value other than `0` skips the automatic check.
+- **Post-frame-generation sharpening placement** (`[sharpen] SharpenPlacement=1`, or **Placement > After frame generation** on the Sharpening page; applies live): runs sharpening on every presented frame after frame generation (DirectX 12 swapchains). Avoids sharpening flicker with frame generation; also sharpens the HUD and ignores motion. Default remains `0` (**After DLSS**).
+- **VRR cap calculator** (Frame Generation page, Pacing card): reads the game monitor's refresh rate and shows a recommended VRR frame-rate cap along with the matching base rate for the current multiplier. **Use as cap** applies it to the Reflex FPS cap.
+
+### Changed
+- **Opaque game UI layers replaced automatically:** When a game supplies a colour UI layer that covers the whole frame (a full picture rather than a HUD), the UI Layer replaces it with its own layer built from the HUD-less image, for DLSS-G, XeFG and the detected-UI view.
+- **XeFG HUD data settings:** The HUD-less image and UI layer options and their learned status rows moved to the Advanced section ("Game's HUD data") on the XeFG page.
+- **Lower steady-state overhead:** When frame generation, the UI Layer, OSD, Window features, or XeFG checks are idle or already settled, they skip unnecessary per-frame work and release unused GPU memory on stand-down.
+
+### Fixed
+- **Vulkan UI Layer across split rendering:** Games that separate scene rendering and HUD work across different passes or buffers now keep a clean UI layer in Vulkan.
+- **Vulkan bridge compatibility:** Improved compatibility with Vulkan games that use extended device or submission options.
+- **DirectX 12 HUD Assist in HDR and parallel rendering:** Improved HUD-less capture when games split drawing across parallel work or run an HDR output pass on an intermediate target.
+- **DirectX 11 HUD Assist startup:** Improved stability on early frames and unobserved/menu frames through the DirectX 11 bridge.
+- **HDR output in some games:** Fixed cases where frame generation stayed at the base rate (the whole picture was treated as HUD), shimmered in DLSS-G, or crashed at startup with HDR enabled.
+- **Detected-UI view:** Fixed cases where the debug view did not paint when a game submitted its frame late relative to the present marker.
+- **XeFG "Waiting for HUD data":** If the first check of the HUD-less image lands on a loading screen, transition or menu, it is checked again without counting blank/unrelated screens as rejections.
+- **HDR back to SDR switches:** A switch back from HDR to SDR is now noticed even when the game creates a new swapchain without setting a color space.
+- **Swapchain resize and overlay stability:** Replaced swapchains and stale backbuffers are cleaned up on resize, and the overlay keeps a valid command queue across transitions.
+- **Neural Rendering, OSD, XeFG and Window hardening:** Fixed bridged DirectX 12 initialization for Neural Rendering, clean backdrop shutdown in the Window module, and resource/handle lifetime leaks across OSD, XeFG and Window.
+
+### Known limits
+- **If something looks wrong after the first launch** (the HUD smears or doubles in generated frames, the UI layer stays off, or XeFG stays on "Waiting for HUD data"), the first check may have caught a menu or transition. Press **Restart detection** on the UI Layer page and **Learn again** on the XeFG page during normal gameplay with the HUD visible, in the output mode (SDR or HDR) you play in.
+- Pressing **Restart detection** on the UI Layer page clears only the UI Layer's learned values; if you change the UI Layer's game-layer setting by hand, press **Learn again** on the XeFG page as well.
+- An output mode (SDR or HDR) the game has never run in shows as "not learned yet"; that is expected.
+- **Render size "Follow the game's resolution"** (`[window] WindowRenderAuto=1`) can still follow the monitor's size instead of the in-game resolution in some DirectX 11 games through the bridge; set `WindowRenderWidth` / `WindowRenderHeight` manually if that happens.
+- **Post-frame-generation sharpening** (`SharpenPlacement=1`) is for DirectX 12 swapchains only and sharpens the HUD along with the scene.
+
+### Upgrade notes
+- No required settings changes. Learned keys (`Learned...`) are written automatically; deleting them or pressing **Restart detection** / **Learn again** checks the game again.
+- Replace `winmm.dll` (or the name you use) and the whole `jmod\modules` folder together.
+
 ## 1.8.2.0
 
 ### Added

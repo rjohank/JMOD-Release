@@ -2,7 +2,7 @@
 
 ## What it does
 
-This module adds DLSS Frame Generation to a DirectX 12 game that uses DLSS Super Resolution but ships no frame generation. It can also swap in your own NVIDIA Streamline files for a game that already uses Streamline. The frame generation then works like in any other game: you pick the multiplier and the method on the [framegen](framegen.md) page, and the HUD is handled by the [ui-layer](ui-layer.md) module.
+This module adds DLSS Frame Generation (with Reflex frame-rate capping) to a DirectX 12, Vulkan or DirectX 11 (via bridge) game that uses DLSS Super Resolution but ships no frame generation. It can also swap in your own NVIDIA Streamline files for a game that already uses Streamline. The frame generation then works like in any other game: you pick the multiplier and the method on the [framegen](framegen.md) page, and the HUD is handled by the [ui-layer](ui-layer.md) module.
 
 DirectX 11 games that ship no DLSS at all are covered by the [sr-inject](sr-inject.md) module, which feeds this one.
 
@@ -72,7 +72,7 @@ None.
 
 ## Needs
 
-- A DirectX 12 game that uses DLSS Super Resolution as its upscaler. A game that runs Streamline itself is handled by `InjectGameStreamline`.
+- A DirectX 12, Vulkan, or DirectX 11 (with `D3D11Bridge=1`) game that uses DLSS Super Resolution as its upscaler. A game that runs Streamline itself is handled by `InjectGameStreamline`.
 - NVIDIA's Streamline release files in `jmod\streamline` (create the folder next to the game `.exe`): `sl.interposer.dll`, `sl.common.dll`, `sl.dlss_g.dll`, `sl.reflex.dll`, `sl.pcl.dll` and `nvngx_dlssg.dll`. Take them from an NVIDIA Streamline SDK release, or from a game that ships them.
 - For `InjectGameStreamline=1`: `sl.dlss_g.dll` must be the same Streamline major version as the game's own.
 - Frame generation added to a game that has Streamline uses the game's own depth, motion vectors and Reflex markers, so the game must use Streamline Reflex.

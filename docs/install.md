@@ -47,7 +47,7 @@ Start the game once first, so that JMOD writes `jmod\jmod.ini`. See [dx11-bridge
 
 ## Vulkan games
 
-JMOD can run XeSS Frame Generation (with its HUD options) and DLSS Neural Rendering in a Vulkan game that uses DLSS Frame Generation through Streamline. NVIDIA GPUs only.
+JMOD can run XeSS Frame Generation (with its HUD options) and DLSS Neural Rendering in Vulkan games through the Vulkan bridge, and can add frame generation to Vulkan games that ship DLSS Super Resolution without frame generation. NVIDIA GPUs only.
 
 1. Keep the whole `jmod\modules` folder as it came in the zip.
 2. Turn the Vulkan support on in `jmod\jmod.ini`, then restart the game:
@@ -57,7 +57,8 @@ JMOD can run XeSS Frame Generation (with its HUD options) and DLSS Neural Render
    VulkanBridge=1
    ```
 
-3. Neural Rendering needs `nvngx_dlssnr.dll` in `jmod\streamline`, as in a DirectX 12 game ([neural-rendering.md](neural-rendering.md)).
+3. For a Vulkan game that uses DLSS Super Resolution without frame generation, also set `InjectFrameGen=1` in `[fg-inject]` and put NVIDIA's Streamline files in `jmod\streamline` (see [fg-inject](modules/fg-inject.md)).
+4. Neural Rendering needs `nvngx_dlssnr.dll` in `jmod\streamline`, as in a DirectX 12 game ([neural-rendering.md](neural-rendering.md)).
 
 If you have not started the game once with JMOD, there is no `jmod.ini` yet. Start the game once and close it, then edit the file.
 

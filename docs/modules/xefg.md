@@ -25,6 +25,7 @@ Overlay, **Frame Generation** page. Choose XeMFG or XeMFG XMX as the method, and
 | Generated frames (Advanced) | **Auto** (default): one at a time with the multi-frame model, all together with the 2x model. **All together**: the least GPU time with the 2x model, roughly half at 4x. **One at a time**: lower latency with the multi-frame model, because the first generated frame is ready sooner (about 5 ms lower PC latency at 4x, same frame rate). |
 | Write the first generated frame straight to the output (Advanced) | Saves one full-size copy per real frame when frames are made one at a time, for a little lower latency. Not used with HUD interpolation. Turn it off if generated frames look wrong. |
 | Use tensor cores (Advanced) | Speeds up XeSS Frame Generation on NVIDIA GPUs. |
+| Game's HUD data (Advanced) | Manual overrides for the game's HUD-less image and UI layer (`XeFGHudlessCheck`, `XeFGHudUiLayer`), plus the learned status per output (SDR and HDR) and a **Learn again** button to forget what was learned and check again. |
 | HUD debug view, Save diagnostics, Log options (Advanced) | For bug reports. See below. |
 
 The **Status** section shows whether the XeSS library is ready (and its version), which method is running, the HUD interpolation state, and any problem. If the library could not be loaded, **Retry loading the library** tries again. If HUD interpolation could not start, **Retry the HUD preset** tries again.
@@ -47,6 +48,8 @@ All settings are in the `[xefg]` section of `jmod\jmod.ini`. Most are also in th
 | `XeFGReuseGenerator` | `1` | `0`, `1` | `1` = when the game releases frame generation and creates it again right away (a menu, a window resize), XeFG is kept and reused instead of started again. This skips the ramp back to the full multiplier. A changed resolution, frame count or method still starts it again. `0` = always start again. | Live |
 | `XeFGLibraryPath` | empty | a path | Use this `libxess_fg.dll` instead of the one in `jmod\xefg`. Empty = the `jmod\xefg` folder. | Next library load |
 | `XeFGHudEfficient` | `0` | `0`, `1` | `1` = Efficient, with `XeFGHudPreset` `1` or `2`: much less GPU time. Very fast HUD movement, or a HUD that covers much of the screen, can step instead of moving smoothly. | Live |
+| `XeFGHudlessCheck` | `0` | `0` to `2` | How to handle the game's HUD-less image. `0` = automatic: used once it matches the frame, learned per output (SDR and HDR) in `jmod.ini` (`LearnedHudlessSdr` / `Hdr`, `LearnedFor`) so later launches skip the check. `1` = used without the check. `2` = not used. | Live |
+| `XeFGHudUiLayer` | `0` | `0` to `2` | How to handle the game's UI layer for HUD interpolation. `0` = automatic: a layer that covers nearly the whole frame is not used, learned per output (`LearnedUiLayerSdr` / `Hdr`). `1` = its alpha is always used. `2` = never used (the HUD is estimated from the HUD-less image). | Live |
 | `XeFGHudDiagHotkey` | `0` | a key code | A key that saves diagnostic data of the next 6 real frames to `jmod\hud-diag` (HUD interpolation must be on). `0` = none. Set it on the Controls page. | Live |
 | `XeFGHudTiming` | `0` | `0`, `1` | Logs how long HUD interpolation takes every 10 seconds, and shows the time per real and per generated frame on the page. | Live |
 | `XeFGProfile` | `0` | `0`, `1` | Measures where the GPU time goes, writes a summary to `jmod.log` every 10 seconds and shows the top steps on the page. Costs a little GPU time. Set it before launching the game, or toggle the game's frame generation. | Live |
@@ -67,7 +70,7 @@ The multiplier hotkeys are part of the Frame Generation page, not this module.
 ## Known limits
 
 - Changes to `XeFGReplaceDlssg` apply when the game creates frame generation, so set it before launching, or toggle frame generation in the game's options.
-- HUD interpolation needs HUD data from the game or from the UI Layer. The Status section shows "Waiting for HUD data" until it has some.
+- HUD interpolation needs HUD data from the game or from the UI Layer. The Status section shows "Waiting for HUD data" until it has some. If it stays on "Waiting for HUD data" or the HUD looks wrong after the first launch, press **Learn again** under **Advanced > Game's HUD data** during normal gameplay with the HUD visible.
 - With `XeFGReuseGenerator` on, XeFG stays in memory until you switch to DLSS Frame Generation or close the game, even if you turn frame generation off in the game's own options.
 - A live switch to XeFG waits until XeFG is ready, at most a couple of seconds. The Frame Generation page shows "cannot take over yet" meanwhile.
 - Upgrading from 1.6.0.0 or older: `XeFGBatchExecute` is replaced by `XeFGExecuteMode` and is no longer read. `XeFGBatchExecute=0` is now `XeFGExecuteMode=2`.

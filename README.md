@@ -15,7 +15,7 @@ You set everything up in an in-game overlay. You can change the multiplier while
 **DLSS Frame Generation (DLSS-G).** NVIDIA's own frame generation, running on your RTX 40 card, with Multi Frame Generation multipliers and Dynamic MFG.
 - Image quality presets: **Preset 1** (default, for games with a separate HUD layer), **Preset 2** (HUD is part of the image), **Preset 3** (conservative fallback).
 - Supported DLSS-G versions: 310.9.0, 310.9.1 and 310.9.16.
-- Pacing options (VSync / Reflex) and hotkeys for the multiplier (up / down) are in the overlay.
+- Pacing options (VSync / Reflex), a VRR cap calculator and hotkeys for the multiplier (up / down) are in the overlay.
 
 **XeFG (XeSS Frame Generation).**
 - Two methods: XeMFG (2x model, one pass per generated frame) and XeMFG XMX (multi-frame model, one pass per pair), up to 6x.
@@ -24,11 +24,11 @@ You set everything up in an in-game overlay. You can change the multiplier while
 - Live switching between XeMFG, XeMFG XMX and DLSS-G while the game runs.
 - Supported `libxess_fg.dll` versions: 1.3.4.95, 1.3.1.78 and 1.3.1.68. Version 1.3.4.95 is included in the download.
 
-**UI Layer.** Gives frame generation a HUD-less image, so the HUD stays sharp and does not smear in generated frames. It works with both DLSS-G and XeFG in DirectX 12 and Vulkan games. In games that do not provide a HUD-less image, the UI Layer can build one.
+**UI Layer.** Gives frame generation a HUD-less image, so the HUD stays sharp and does not smear in generated frames. It works with both DLSS-G and XeFG in DirectX 12, DirectX 11 (via bridge) and Vulkan games. In games that do not provide a usable HUD source, the UI Layer builds one automatically and remembers what it settled on per SDR/HDR output.
 
 **DLSS Neural Rendering.** Adds NVIDIA's DLSS Neural Rendering on top of the game's DLSS Super Resolution or Ray Reconstruction. See [docs/neural-rendering.md](docs/neural-rendering.md).
 
-**Frame generation for games that do not have it.** Games that use DLSS Super Resolution but have no frame generation can get it through JMOD. DirectX 11 games that ship no DLSS at all can run DLSS (DLAA, at native resolution) through JMOD, with frame generation and Neural Rendering on top. See [docs/install.md](docs/install.md).
+**Frame generation for games that do not have it.** Games on DirectX 12, DirectX 11 (via bridge) or Vulkan that use DLSS Super Resolution but have no frame generation can get it through JMOD. DirectX 11 games that ship no DLSS at all can run DLSS (DLAA or upscaling) through JMOD, with frame generation and Neural Rendering on top. See [docs/install.md](docs/install.md).
 
 ## Supported hardware
 
@@ -56,7 +56,7 @@ Frame generation and DLSS Neural Rendering also work in DirectX 11 games. Set `D
 
 ## Vulkan games
 
-XeFG and DLSS Neural Rendering also work in Vulkan games that use DLSS Frame Generation. Set `VulkanBridge=1` in the `[vk-bridge]` section of `jmod\jmod.ini` and restart the game. See [docs/install.md](docs/install.md#vulkan-games).
+XeFG and DLSS Neural Rendering also work in Vulkan games through the Vulkan bridge (`VulkanBridge=1` in `[vk-bridge]`), and Vulkan games that ship DLSS Super Resolution without frame generation can add frame generation with `[fg-inject] InjectFrameGen=1`. See [docs/install.md](docs/install.md#vulkan-games).
 
 ## Documentation
 
